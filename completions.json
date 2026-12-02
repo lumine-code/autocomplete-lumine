@@ -12379,7 +12379,7 @@
     {
       "name": "addDefaultDockItem",
       "text": null,
-      "snippet": "addDefaultDockItem(${1:getItem})",
+      "snippet": "addDefaultDockItem(${1:getItem}, ${2:placement})",
       "description": "Register a dock item's initial visibility declaration without constructing it during package activation. Call this from the package's synchronous bootstrap and dispose the registration when the package deactivates.",
       "leftLabel": "Disposable",
       "type": "method"
