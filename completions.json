@@ -551,7 +551,7 @@
       "name": "getCommandPresentation",
       "text": null,
       "snippet": "getCommandPresentation(${1:commandName}, ${2:options})",
-      "description": "Return the display metadata and effective keybindings for one command at a target. This is the shared presentation used by command pickers and modal action lists.",
+      "description": "Return the display metadata and primary keybindings for one command at a target. This is the shared presentation used by command pickers and modal action lists. Keybindings follow static keymap precedence, as in menus and tooltips; a handler may still decline a binding at runtime and fall through.",
       "leftLabel": "Object|null",
       "type": "method"
     },
@@ -559,7 +559,7 @@
       "name": "getCommandPresentations",
       "text": null,
       "snippet": "getCommandPresentations(${1:options})",
-      "description": "Return presentation metadata for every effective command at a target. Metadata and keybindings are each scanned once; availability uses the indexed registrations of each command. Disabled commands remain visible.",
+      "description": "Return presentation metadata for every effective command at a target. Metadata and keybindings are each scanned once; availability uses the indexed registrations of each command. Keybindings follow static keymap precedence. Disabled commands remain visible.",
       "leftLabel": "Array<Object>",
       "type": "method"
     },
@@ -1794,6 +1794,14 @@
       "type": "method"
     },
     {
+      "name": "isContentVisible",
+      "text": "isContentVisible()",
+      "snippet": null,
+      "description": "Check whether the dock is showing pane content. Startup can reserve its geometry and display a loading status before exposing any pane views.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
       "name": "isVisible",
       "text": "isVisible()",
       "snippet": null,
@@ -1870,6 +1878,14 @@
       "text": null,
       "snippet": "onDidChangeActivePaneItem(${1:callback})",
       "description": "Invoke the given callback when the active pane item changes.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "onDidChangeContentVisibility",
+      "text": null,
+      "snippet": "onDidChangeContentVisibility(${1:callback})",
+      "description": "Observe pane content reveal and concealment, including the end of startup restoration.",
       "leftLabel": "Disposable",
       "type": "method"
     },
@@ -3672,7 +3688,7 @@
       "name": "findKeyBindings",
       "text": null,
       "snippet": "findKeyBindings(${1:params})",
-      "description": "Get the key bindings for a given command and optional target.",
+      "description": "Get registered key bindings matching a command and optional target. Results include overridden bindings and keymap directives; matching a selector does not mean that binding wins its keystroke.",
       "leftLabel": "Array<KeyBinding>",
       "type": "method"
     },
@@ -11859,6 +11875,22 @@
       "type": "method"
     },
     {
+      "name": "afterNextPaint",
+      "text": null,
+      "snippet": "afterNextPaint(${1:callback})",
+      "description": "Defer work until the shared presentation scheduler has had a frame opportunity. Use this after mounting a lightweight loading view. The background scheduler still advances when every presentation is hidden.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "createDockLoadingView",
+      "text": null,
+      "snippet": "createDockLoadingView(${1:options})",
+      "description": "Create a dock item's initial loading view. Keep it mounted until the first complete result, empty state, or action is available.",
+      "leftLabel": "HTMLElement",
+      "type": "method"
+    },
+    {
       "name": "getView",
       "text": null,
       "snippet": "getView(${1:object})",
@@ -13193,11 +13225,27 @@
       "type": "method"
     },
     {
+      "name": "showDockItem",
+      "text": null,
+      "snippet": "showDockItem(${1:item}, ${2:options})",
+      "description": "Synchronously select an already constructed dock item and reveal its dock. Show a lightweight view immediately and let it update when its data is ready. An existing item with the same singleton key or URI keeps its current pane.",
+      "leftLabel": "Object|undefined",
+      "type": "method"
+    },
+    {
       "name": "toggle",
       "text": null,
       "snippet": "toggle(${1:itemOrURI})",
       "description": "Search the workspace for items matching the given URI. If any are found, hide them. Otherwise, open the URL.",
       "leftLabel": "Promise",
+      "type": "method"
+    },
+    {
+      "name": "toggleDockItem",
+      "text": null,
+      "snippet": "toggleDockItem(${1:item})",
+      "description": "Hide the dock if it is showing this item. Otherwise reveal the item while retaining focus.",
+      "leftLabel": "Object|undefined",
       "type": "method"
     }
   ],
