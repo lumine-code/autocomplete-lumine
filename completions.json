@@ -7869,7 +7869,7 @@
     {
       "name": "add",
       "text": null,
-      "snippet": "add(${1:service})",
+      "snippet": "add(${1:service}, ${2:delivery})",
       "description": "Retain a service for the lifetime of this registration.",
       "leftLabel": "Disposable",
       "type": "method"
