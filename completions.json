@@ -5091,7 +5091,7 @@
     {
       "name": "saveItem",
       "text": null,
-      "snippet": "saveItem(${1:item}, ${2:nextAction})",
+      "snippet": "saveItem(${1:item}, ${2:nextAction}, ${3:options})",
       "description": "Save the given item.",
       "leftLabel": "Promise<*>|undefined",
       "type": "method"
@@ -7838,7 +7838,7 @@
       "name": "consume",
       "text": null,
       "snippet": "consume(${1:keyPath}, ${2:versionRange}, ${3:callback})",
-      "description": "Consume a service by invoking the given callback for all current and future provided services matching the given service name and version range.",
+      "description": "Consume the highest available version that satisfies any requested range, once per current or future provider of the given service name. If several ranges match that version, the first matching key in object order wins.",
       "leftLabel": "Disposable",
       "type": "method"
     },
@@ -8112,7 +8112,7 @@
       "name": "canSaveAutomatically",
       "text": "canSaveAutomatically()",
       "snippet": null,
-      "description": "Determine whether the current path can be saved automatically without asking for confirmation. Ordinary buffers and paths approved for this buffer's session return true; policies awaiting approval return false.",
+      "description": "Determine whether the current path can be saved automatically.",
       "leftLabel": "Boolean",
       "type": "method"
     },
@@ -8581,6 +8581,14 @@
       "type": "method"
     },
     {
+      "name": "hasDecodingErrors",
+      "text": "hasDecodingErrors()",
+      "snippet": null,
+      "description": "Tell whether decoding errors prevent overwriting the backing file. If only the version on disk is affected, saving to another file is allowed. Detection covers UTF-8, UTF-16 and the legacy encodings offered in the editor.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
       "name": "insert",
       "text": null,
       "snippet": "insert(${1:position}, ${2:text}, ${3:options})",
@@ -8841,6 +8849,14 @@
       "text": "reload()",
       "snippet": null,
       "description": "Reload the file's content from disk.",
+      "leftLabel": "Promise<TextBuffer|undefined>",
+      "type": "method"
+    },
+    {
+      "name": "reopenWithEncoding",
+      "text": null,
+      "snippet": "reopenWithEncoding(${1:encoding}, ${2:options})",
+      "description": "Reread the backing file with an explicitly chosen encoding. This replaces the current text and clears its edit history. Confirm discarding any local edits before calling.",
       "leftLabel": "Promise<TextBuffer|undefined>",
       "type": "method"
     },
@@ -9938,7 +9954,7 @@
       "name": "getSyntaxAvailability",
       "text": "getSyntaxAvailability()",
       "snippet": null,
-      "description": "Report whether syntax analysis is enabled, independently of parse readiness. A disabled language reports reason none; a failed analysis reports reason failure and a diagnostic object. The selected grammar is preserved on failure. An enabled restored document can report deferred: true until a visible view or an explicit request starts its worker session. This read is passive.",
+      "description": "Report whether syntax analysis is enabled, independently of parse readiness. None reports reason none, documents suspended by the size limit report size, and failed analysis reports failure with a diagnostic object. The selected grammar is preserved when syntax is suspended or fails. An enabled restored document can report deferred: true until a visible view or an explicit request starts its worker session. This read is passive.",
       "leftLabel": "Object",
       "type": "method"
     },
@@ -10832,8 +10848,8 @@
     },
     {
       "name": "save",
-      "text": "save()",
-      "snippet": null,
+      "text": null,
+      "snippet": "save(${1:options})",
       "description": "Saves the editor's text buffer.",
       "leftLabel": "Promise<TextBuffer>",
       "type": "method"
@@ -10841,7 +10857,7 @@
     {
       "name": "saveAs",
       "text": null,
-      "snippet": "saveAs(${1:filePath})",
+      "snippet": "saveAs(${1:filePath}, ${2:options})",
       "description": "Saves the editor's text buffer as the given path.",
       "leftLabel": "Promise<TextBuffer>",
       "type": "method"
@@ -12465,6 +12481,14 @@
       "type": "method"
     },
     {
+      "name": "addPaneItemTarget",
+      "text": null,
+      "snippet": "addPaneItemTarget(${1:element}, ${2:item})",
+      "description": "Associate a pane item's tab or other control with the item it represents.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
       "name": "addPathOpener",
       "text": null,
       "snippet": "addPathOpener(${1:descriptor})",
@@ -12774,6 +12798,14 @@
       "snippet": null,
       "description": "The current modal breadcrumb trail.",
       "leftLabel": "Array",
+      "type": "method"
+    },
+    {
+      "name": "getPaneItemForTarget",
+      "text": null,
+      "snippet": "getPaneItemForTarget(${1:target})",
+      "description": "Find the nearest registered control in the target's document that represents an open pane item.",
+      "leftLabel": "Object|undefined",
       "type": "method"
     },
     {
@@ -13189,6 +13221,14 @@
       "text": null,
       "snippet": "replace(${1:regex}, ${2:replacementText}, ${3:filePaths}, ${4:iterator})",
       "description": "Performs a replace across all the specified files in the project on disk. Open text buffers receive the disk edits and retain nonoverlapping unsaved changes. Different overlapping edits leave the buffer conflicted. Buffer-only matches are not replaced, and unsaved changes are not written to disk.",
+      "leftLabel": "Promise<void>",
+      "type": "method"
+    },
+    {
+      "name": "replaceSearchResults",
+      "text": null,
+      "snippet": "replaceSearchResults(${1:replacementText}, ${2:results}, ${3:iterator})",
+      "description": "Replaces the exact matches from a completed scan with prepareReplacement: true. Each file is verified and published atomically. Open text buffers receive the disk edits and retain unsaved changes as with replace.",
       "leftLabel": "Promise<void>",
       "type": "method"
     },
