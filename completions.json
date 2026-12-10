@@ -12601,6 +12601,14 @@
       "type": "method"
     },
     {
+      "name": "capturePaneActivation",
+      "text": null,
+      "snippet": "capturePaneActivation(${1:pane}, ${2:options})",
+      "description": "Capture whether a pane can still take focus after an asynchronous action. The capture expires when another pane or tab becomes active, or when the source's presentation changes.",
+      "leftLabel": "Object",
+      "type": "method"
+    },
+    {
       "name": "clear",
       "text": null,
       "snippet": "clear(${1:options}, ${2:assertCurrent})",
