@@ -52,13 +52,19 @@ describe("Lumine API autocompletions", () => {
     spyOn(provider, "isEditingALuminePackageFile").and.returnValue(true);
     const completions = spyOn(provider, "getCompletions").and.returnValue([]);
     const original = editor.getTextInRange.bind(editor);
-    const reads = spyOn(editor, "getTextInRange").and.callFake((range) => {
-      expect(range[1].column - range[0][1]).toBeLessThanOrEqual(4097);
-      return original(range);
+    const reads = spyOn(editor, "getTextInRange").and.callFake(([start, end]) => {
+      expect(end[1] - start[1]).toBeLessThanOrEqual(4097);
+      return original([start, end]);
     });
     provider.getSuggestions({ editor, bufferPosition: editor.getBuffer().getEndPosition() });
-    expect(reads).toHaveBeenCalled();
+    expect(reads.calls.count()).toBe(1);
+    const [[start, end]] = reads.calls.mostRecent().args;
+    expect(end[1] - start[1]).toBeLessThanOrEqual(128);
     expect(completions).toHaveBeenCalledWith("lumine.workspace.");
+    const longProperty = "lumine." + "a".repeat(300);
+    editor.setText("x".repeat(100_000) + " " + longProperty);
+    provider.getSuggestions({ editor, bufferPosition: editor.getBuffer().getEndPosition() });
+    expect(completions).toHaveBeenCalledWith(longProperty);
     editor.setText("lumine." + "a.".repeat(3000));
     completions.calls.reset();
     expect(
