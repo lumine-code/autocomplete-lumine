@@ -101,6 +101,60 @@ describe("Native Lumine API completion data", () => {
     });
   }
 
+  it("rejects a path changed away and back before the import completes", async () => {
+    const importing = deferred();
+    spyOn(provider, "loadClasses").and.returnValue(importing.promise);
+    const pending = provider.getSuggestions(request(editor));
+    const original = editor.getPath();
+    editor.getBuffer().setPath(original + ".moved");
+    editor.getBuffer().setPath(original);
+    importing.resolve(require("../completions.json"));
+    expect(await pending).toEqual([]);
+  });
+
+  it("rechecks package membership after an invalidation during import", async () => {
+    const importing = deferred();
+    editor.getBuffer().setPath(path.join(lumine.getConfigDirPath(), "example.js"));
+    const manifest = spyOn(provider, "readMetadata").and.returnValue({
+      engines: { lumine: "^1.0.0" },
+    });
+    spyOn(provider, "loadClasses").and.returnValue(importing.promise);
+    const pending = provider.getSuggestions(request(editor));
+    manifest.and.returnValue(null);
+    provider.clearPackageDirectoryCache();
+    importing.resolve(require("../completions.json"));
+    expect(await pending).toEqual([]);
+  });
+
+  it("releases waiting callers on unload before the shared import settles", async () => {
+    const importing = deferred();
+    spyOn(provider, "loadClasses").and.returnValue(importing.promise);
+    const pending = provider.getSuggestions(request(editor));
+    provider.unload();
+    try {
+      expect(
+        await Promise.race([
+          pending,
+          new Promise((resolve) => setImmediate(() => resolve("waiting"))),
+        ]),
+      ).toEqual([]);
+    } finally {
+      importing.resolve(require("../completions.json"));
+      await pending;
+    }
+    expect(provider.completionReady).toBeFalse();
+    expect(provider.completions).toEqual({});
+  });
+
+  it("does not report an import error for a document that retired while waiting", async () => {
+    const importing = Promise.withResolvers();
+    spyOn(provider, "loadClasses").and.returnValue(importing.promise);
+    const pending = provider.getSuggestions(request(editor));
+    editor.setText("unrelated");
+    importing.reject(new Error("late import failure"));
+    expect(await pending).toEqual([]);
+  });
+
   it("retries rejected data loading while keeping synchronous legacy completion access", async () => {
     const nativeLoad = provider.loadClasses.bind(provider);
     const failure = new Error("temporary completion data failure");
