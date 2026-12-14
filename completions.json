@@ -232,6 +232,39 @@
       "type": "property"
     }
   ],
+  "AnimationFrame": [
+    {
+      "name": "pending",
+      "text": "pending",
+      "description": "Check whether a frame has been requested.",
+      "leftLabel": "Boolean",
+      "type": "property"
+    },
+    {
+      "name": "cancel",
+      "text": "cancel()",
+      "snippet": null,
+      "description": "Cancel pending work while keeping this frame available for reuse.",
+      "leftLabel": null,
+      "type": "method"
+    },
+    {
+      "name": "dispose",
+      "text": "dispose()",
+      "snippet": null,
+      "description": "Cancel pending work and ignore all future requests.",
+      "leftLabel": null,
+      "type": "method"
+    },
+    {
+      "name": "schedule",
+      "text": null,
+      "snippet": "schedule(${1:ownerWindow}, ${2:callback})",
+      "description": "Schedule the latest callback for the next frame. The callback may schedule another frame, including in the same window.",
+      "leftLabel": null,
+      "type": "method"
+    }
+  ],
   "ApplicationService": [
     {
       "name": "createTaskProgress",
@@ -559,7 +592,7 @@
       "name": "getCommandPresentations",
       "text": null,
       "snippet": "getCommandPresentations(${1:options})",
-      "description": "Return presentation metadata for every effective command at a target. Metadata and keybindings are each scanned once; availability uses the indexed registrations of each command. Keybindings follow static keymap precedence. Disabled commands remain visible.",
+      "description": "Return presentation metadata for every effective command at a target. Scope, choice state and availability share one matching pass. Keybindings follow static keymap precedence. Disabled commands remain visible.",
       "leftLabel": "Array<Object>",
       "type": "method"
     },
@@ -1786,6 +1819,14 @@
       "type": "method"
     },
     {
+      "name": "hasPaneItems",
+      "text": "hasPaneItems()",
+      "snippet": null,
+      "description": "Check for pane items even when the dock is hidden.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
       "name": "hide",
       "text": "hide()",
       "snippet": null,
@@ -1958,6 +1999,64 @@
       "text": "toggle()",
       "snippet": null,
       "description": "Toggle the dock's visibility without changing the Workspace's active pane container.",
+      "leftLabel": null,
+      "type": "method"
+    }
+  ],
+  "EditorViewport": [
+    {
+      "name": "dispose",
+      "text": "dispose()",
+      "snippet": null,
+      "description": "Release all tracked editors and subscriptions.",
+      "leftLabel": null,
+      "type": "method"
+    },
+    {
+      "name": "onDidBecomeStale",
+      "text": null,
+      "snippet": "onDidBecomeStale(${1:callback})",
+      "description": "Subscribe to the visible buffer range on reveal and after scrolling settles.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "onDidChangeViewport",
+      "text": null,
+      "snippet": "onDidChangeViewport(${1:callback})",
+      "description": "Subscribe to viewport changes as they happen.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "rangeForEditor",
+      "text": null,
+      "snippet": "rangeForEditor(${1:editor}, ${2:margin})",
+      "description": "Measure the visible buffer rows with the requested margin.",
+      "leftLabel": "Array<Number>",
+      "type": "method"
+    },
+    {
+      "name": "unwatchEditor",
+      "text": null,
+      "snippet": "unwatchEditor(${1:editor})",
+      "description": "Stop tracking an editor and cancel any pending notification.",
+      "leftLabel": null,
+      "type": "method"
+    },
+    {
+      "name": "visibleRangeForEditor",
+      "text": null,
+      "snippet": "visibleRangeForEditor(${1:editor})",
+      "description": "Measure the buffer range only while the watched editor is visible.",
+      "leftLabel": "Array<Number>|null",
+      "type": "method"
+    },
+    {
+      "name": "watchEditor",
+      "text": null,
+      "snippet": "watchEditor(${1:editor}, ${2:onDestroy})",
+      "description": "Start tracking a non-mini editor until it is destroyed or unwatched.",
       "leftLabel": null,
       "type": "method"
     }
@@ -5106,8 +5205,8 @@
     },
     {
       "name": "saveItems",
-      "text": "saveItems()",
-      "snippet": null,
+      "text": null,
+      "snippet": "saveItems(${1:saves})",
       "description": "Save all saveable items with unsaved or pending changes.",
       "leftLabel": "Promise<Array<*>>",
       "type": "method"
@@ -5192,6 +5291,22 @@
       "snippet": null,
       "description": "Get the editor window presenting this container.",
       "leftLabel": "EditorWindow|null",
+      "type": "method"
+    },
+    {
+      "name": "hasPane",
+      "text": null,
+      "snippet": "hasPane(${1:pane})",
+      "description": "Check whether the current layout contains a pane.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
+      "name": "hasPaneItems",
+      "text": "hasPaneItems()",
+      "snippet": null,
+      "description": "Check for items across the panes in this container.",
+      "leftLabel": "Boolean",
       "type": "method"
     },
     {
@@ -6048,6 +6163,14 @@
       "snippet": "observeForPath(${1:getPath}, ${2:callback}, ${3:options})",
       "description": "Observe the current repository of a changing file path, including discovery, routing changes, repository destruction and initial snapshot readiness.",
       "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "observeProjectWorktreeUpdates",
+      "text": null,
+      "snippet": "observeProjectWorktreeUpdates(${1:repository}, ${2:callback})",
+      "description": "Observe ordinary updates under a checkout that is itself a native project root with no other registered repositories. The callback receives relative paths and Core's shared status refresh. An empty path list requests a cache reset after the project roots change. Use the lease's covers(event) before replacing any local update handling. Metadata, other event types, and unarmed or retired coverage still need a fallback.",
+      "leftLabel": "Object|null",
       "type": "method"
     },
     {
@@ -7925,6 +8048,40 @@
       "type": "method"
     }
   ],
+  "SourceRequest": [
+    {
+      "name": "current",
+      "text": "current()",
+      "snippet": null,
+      "description": "Check before publishing a result or continuing after an asynchronous step.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
+      "name": "dispose",
+      "text": "dispose()",
+      "snippet": null,
+      "description": "Cancel outstanding work and release all source subscriptions.",
+      "leftLabel": null,
+      "type": "method"
+    },
+    {
+      "name": "matchesSource",
+      "text": "matchesSource()",
+      "snippet": null,
+      "description": "Check a completed result against its original document after releasing the request.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
+      "name": "wait",
+      "text": null,
+      "snippet": "wait(${1:value})",
+      "description": "Stop waiting even when a provider ignores cancellation.",
+      "leftLabel": "Promise",
+      "type": "method"
+    }
+  ],
   "StorageScope": [
     {
       "name": "get",
@@ -7976,6 +8133,14 @@
     }
   ],
   "StyleManager": [
+    {
+      "name": "addDynamicStyleSheet",
+      "text": null,
+      "snippet": "addDynamicStyleSheet(${1:name})",
+      "description": "Register generated CSS at package priority in every current and future editor window. Append one complete rule at a time with insertRule(css). This preserves existing rules and loaded fonts between insertions. Use clear() to rebuild the set and dispose() to remove it everywhere.",
+      "leftLabel": "Object",
+      "type": "method"
+    },
     {
       "name": "getStyleElements",
       "text": "getStyleElements()",
@@ -8501,6 +8666,14 @@
       "type": "method"
     },
     {
+      "name": "getPathRevision",
+      "text": "getPathRevision()",
+      "snippet": null,
+      "description": "Get the revision of this buffer's backing path.",
+      "leftLabel": "Number",
+      "type": "method"
+    },
+    {
       "name": "getRange",
       "text": "getRange()",
       "snippet": null,
@@ -8546,6 +8719,14 @@
       "snippet": "getTextInRange(${1:range})",
       "description": "Get the text in a range.",
       "leftLabel": "String",
+      "type": "method"
+    },
+    {
+      "name": "getTextLengthInRange",
+      "text": null,
+      "snippet": "getTextLengthInRange(${1:range})",
+      "description": "Measure the text returned by .getTextInRange without reading it.",
+      "leftLabel": "Number",
       "type": "method"
     },
     {
@@ -9199,6 +9380,14 @@
       "type": "method"
     },
     {
+      "name": "captureSelectionState",
+      "text": null,
+      "snippet": "captureSelectionState(${1:options})",
+      "description": "Capture the ordered selections for a deferred action. A move away and back to the same selections matches again. Document changes must be checked separately.",
+      "leftLabel": "Function",
+      "type": "method"
+    },
+    {
       "name": "clipBufferPosition",
       "text": null,
       "snippet": "clipBufferPosition(${1:bufferPosition})",
@@ -9548,6 +9737,14 @@
       "snippet": null,
       "description": "Get the position of all the cursor positions in buffer coordinates.",
       "leftLabel": "Array<Point>",
+      "type": "method"
+    },
+    {
+      "name": "getCursorCount",
+      "text": "getCursorCount()",
+      "snippet": null,
+      "description": "Count the editor's cursors without copying the cursor array.",
+      "leftLabel": "Number",
       "type": "method"
     },
     {
@@ -9904,10 +10101,10 @@
     },
     {
       "name": "getSelectedText",
-      "text": "getSelectedText()",
-      "snippet": null,
+      "text": null,
+      "snippet": "getSelectedText(${1:options})",
       "description": "Get the selected text of the most recently added selection.",
-      "leftLabel": "String",
+      "leftLabel": "String|null",
       "type": "method"
     },
     {
@@ -10047,6 +10244,14 @@
       "type": "method"
     },
     {
+      "name": "getVisibleBufferRowRange",
+      "text": null,
+      "snippet": "getVisibleBufferRowRange(${1:options})",
+      "description": "Get the inclusive buffer rows at the top and bottom of the viewport. Padding is applied in buffer rows after accounting for folds and wrapping. Before measurement, the range starts at row zero and includes the margin.",
+      "leftLabel": "Array<Number>",
+      "type": "method"
+    },
+    {
       "name": "getWheelScrollDuration",
       "text": "getWheelScrollDuration()",
       "snippet": null,
@@ -10103,6 +10308,14 @@
       "type": "method"
     },
     {
+      "name": "hasNonEmptySelection",
+      "text": "hasNonEmptySelection()",
+      "snippet": null,
+      "description": "Check all selections for selected text.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
       "name": "hasPendingIndentation",
       "text": "hasPendingIndentation()",
       "snippet": null,
@@ -10115,6 +10328,14 @@
       "text": "hasPendingTextInput()",
       "snippet": null,
       "description": "Whether the editor has input or indentation waiting to finish.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
+      "name": "hasSelectedBufferRanges",
+      "text": null,
+      "snippet": "hasSelectedBufferRanges(${1:ranges})",
+      "description": "Compare ranges in selection creation order, ignoring direction.",
       "leftLabel": "Boolean",
       "type": "method"
     },
@@ -10841,7 +11062,7 @@
     {
       "name": "requestHighlightingForScreenRows",
       "text": null,
-      "snippet": "requestHighlightingForScreenRows(${1:owner}, ${2:startRow}, ${3:endRow})",
+      "snippet": "requestHighlightingForScreenRows(${1:owner}, ${2:startRow}, ${3:endRow}, ${4:options})",
       "description": "Request cached highlighting for a rendering surface's complete screen-row window. Pass its stable owner to tokensForScreenRow while drawing. Empty windows release that owner's request; completion emits highlighting changes.",
       "leftLabel": null,
       "type": "method"
@@ -10985,8 +11206,8 @@
     {
       "name": "selectionIntersectsBufferRange",
       "text": null,
-      "snippet": "selectionIntersectsBufferRange(${1:bufferRange})",
-      "description": "Determine if a given range in buffer coordinates intersects a selection.",
+      "snippet": "selectionIntersectsBufferRange(${1:bufferRange}, ${2:options})",
+      "description": "Determine whether a buffer range intersects a selection.",
       "leftLabel": "Boolean",
       "type": "method"
     },
@@ -12732,7 +12953,7 @@
       "name": "getAvailablePathOpeners",
       "text": null,
       "snippet": "getAvailablePathOpeners(${1:uri}, ${2:options})",
-      "description": "List path openers without invoking their opening callbacks. The automatic default is first, followed by the other available openers. Text Editor is always included for file paths. Project Folder is included for directory paths.",
+      "description": "List path openers without invoking their opening callbacks. The automatic default is first, followed by the other available openers. Text Editor is always included for file paths. Project Root is included for directory paths.",
       "leftLabel": "Array<Object>",
       "type": "method"
     },
@@ -12833,6 +13054,14 @@
       "type": "method"
     },
     {
+      "name": "getPaneItemForSingletonKey",
+      "text": null,
+      "snippet": "getPaneItemForSingletonKey(${1:key})",
+      "description": "Look up a pane item by its singleton key.",
+      "leftLabel": "Object|undefined",
+      "type": "method"
+    },
+    {
       "name": "getPaneItemForTarget",
       "text": null,
       "snippet": "getPaneItemForTarget(${1:target})",
@@ -12841,10 +13070,26 @@
       "type": "method"
     },
     {
+      "name": "getPaneItemForURI",
+      "text": null,
+      "snippet": "getPaneItemForURI(${1:uri})",
+      "description": "Find the first attached pane item with the given URI.",
+      "leftLabel": "Object|undefined",
+      "type": "method"
+    },
+    {
       "name": "getPaneItems",
       "text": "getPaneItems()",
       "snippet": null,
       "description": "Get all pane items in the workspace.",
+      "leftLabel": "Array<Object>",
+      "type": "method"
+    },
+    {
+      "name": "getPaneItemsForURI",
+      "text": null,
+      "snippet": "getPaneItemsForURI(${1:uri})",
+      "description": "Find all attached pane items with the given URI.",
       "leftLabel": "Array<Object>",
       "type": "method"
     },
@@ -12881,10 +13126,42 @@
       "type": "method"
     },
     {
+      "name": "getTextEditorForId",
+      "text": null,
+      "snippet": "getTextEditorForId(${1:id})",
+      "description": "Find an open pane editor by ID.",
+      "leftLabel": "TextEditor|undefined",
+      "type": "method"
+    },
+    {
+      "name": "getTextEditorForPath",
+      "text": null,
+      "snippet": "getTextEditorForPath(${1:filePath}, ${2:options})",
+      "description": "Find one open editor, preferring the active item in the requested pane, then its other items, its window and finally workspace order.",
+      "leftLabel": "TextEditor|undefined",
+      "type": "method"
+    },
+    {
       "name": "getTextEditors",
       "text": "getTextEditors()",
       "snippet": null,
       "description": "Get all text editors in the workspace, if they are pane items.",
+      "leftLabel": "Array<TextEditor>",
+      "type": "method"
+    },
+    {
+      "name": "getTextEditorsForBuffer",
+      "text": null,
+      "snippet": "getTextEditorsForBuffer(${1:buffer})",
+      "description": "Find all open pane editors that share a buffer.",
+      "leftLabel": "Array<TextEditor>",
+      "type": "method"
+    },
+    {
+      "name": "getTextEditorsForPath",
+      "text": null,
+      "snippet": "getTextEditorsForPath(${1:filePath}, ${2:options})",
+      "description": "Find open pane editors by filesystem path, in workspace order. Resolves relative segments and ignores case on Windows without accessing the disk.",
       "leftLabel": "Array<TextEditor>",
       "type": "method"
     },
@@ -12921,10 +13198,26 @@
       "type": "method"
     },
     {
+      "name": "hasPaneItems",
+      "text": "hasPaneItems()",
+      "snippet": null,
+      "description": "Check whether any pane in this workspace contains an item.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
       "name": "hide",
       "text": null,
       "snippet": "hide(${1:itemOrURI})",
       "description": "Search the workspace for items matching the given URI and hide them. Center items are closed asynchronously and can remain open if closing is prevented or cancelled. Use .toggle to await the closing result.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
+      "name": "isLayoutResizeActive",
+      "text": "isLayoutResizeActive()",
+      "snippet": null,
+      "description": "Check whether any continuous layout resize is in progress across the workspace. A view can use this in its own resize observer to defer expensive work until .onDidEndLayoutResize.",
       "leftLabel": "Boolean",
       "type": "method"
     },
@@ -12997,6 +13290,14 @@
       "text": null,
       "snippet": "observePanes(${1:callback})",
       "description": "Invoke the given callback with all current and future panes in the workspace.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "observeTextEditorBuffers",
+      "text": null,
+      "snippet": "observeTextEditorBuffers(${1:callback})",
+      "description": "Observe each buffer once across the workspace's text editors. A returned disposable is released when the last editor for that buffer is destroyed or the observation ends. Moving a pane keeps its observation alive.",
       "leftLabel": "Disposable",
       "type": "method"
     },
@@ -13109,6 +13410,14 @@
       "text": null,
       "snippet": "onDidDestroyPaneItem(${1:callback})",
       "description": "Invoke the given callback when a pane item is destroyed.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "onDidEndLayoutResize",
+      "text": null,
+      "snippet": "onDidEndLayoutResize(${1:callback})",
+      "description": "Subscribe to the end of the last overlapping layout resize. Read the final dimensions in the callback because the browser may still have a pending resize notification.",
       "leftLabel": "Disposable",
       "type": "method"
     },
@@ -13392,6 +13701,14 @@
       "snippet": null,
       "description": "Get all text editors in the workspace center.",
       "leftLabel": "Array",
+      "type": "method"
+    },
+    {
+      "name": "hasPaneItems",
+      "text": "hasPaneItems()",
+      "snippet": null,
+      "description": "Check for pane items across the main and detached windows.",
+      "leftLabel": "Boolean",
       "type": "method"
     },
     {
