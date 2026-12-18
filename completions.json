@@ -6523,7 +6523,7 @@
       "name": "clear",
       "text": null,
       "snippet": "clear(${1:options})",
-      "description": "Clears the selection, moving the marker to the head.",
+      "description": "Clears the selection, moving the marker to the head by default.",
       "leftLabel": null,
       "type": "method"
     },
@@ -9332,6 +9332,14 @@
       "type": "method"
     },
     {
+      "name": "beginColumnSelection",
+      "text": null,
+      "snippet": "beginColumnSelection(${1:anchor}, ${2:options})",
+      "description": "Preview a screen-column block without modifying the committed selections. Call update(screenPoint, {preserve}) while dragging, then commit() or cancel(). The optional preserve flag can change between the two corners. A new session, external selection change or layout change cancels the preview. Typing, deleting and pasting commit it before resolving their targets.",
+      "leftLabel": "Object",
+      "type": "method"
+    },
+    {
       "name": "bufferPositionForScreenPosition",
       "text": null,
       "snippet": "bufferPositionForScreenPosition(${1:screenPosition}, ${2:options})",
@@ -9366,7 +9374,7 @@
     {
       "name": "bufferRangesForScreenColumnBlock",
       "text": null,
-      "snippet": "bufferRangesForScreenColumnBlock(${1:startRow}, ${2:endRow}, ${3:startColumn}, ${4:endColumn})",
+      "snippet": "bufferRangesForScreenColumnBlock(${1:startRow}, ${2:endRow}, ${3:startColumn}, ${4:endColumn}, ${5:options})",
       "description": "Convert a rectangular block of screen positions -- the same two columns across a span of screen rows -- to buffer coordinates in bulk.",
       "leftLabel": "Array",
       "type": "method"
@@ -9433,6 +9441,14 @@
       "snippet": "collapseContentSpaces(${1:options})",
       "description": "Collapse runs of spaces in line content without changing indentation.",
       "leftLabel": null,
+      "type": "method"
+    },
+    {
+      "name": "commitSelectionPreview",
+      "text": "commitSelectionPreview()",
+      "snippet": null,
+      "description": "Resolve a pending gesture before an input handler reads its targets. Safe to call again when forwarding the same input to the editor.",
+      "leftLabel": "void",
       "type": "method"
     },
     {
@@ -9796,6 +9812,22 @@
       "type": "method"
     },
     {
+      "name": "getDisplayCursorBufferPosition",
+      "text": "getDisplayCursorBufferPosition()",
+      "snippet": null,
+      "description": "Read the moving preview head or the last committed cursor for a view that follows the current symbol or section.",
+      "leftLabel": "Point",
+      "type": "method"
+    },
+    {
+      "name": "getDisplaySelection",
+      "text": "getDisplaySelection()",
+      "snippet": null,
+      "description": "Read the active selection and cursor count for a status display. During a gesture this uses the same clipped ranges as publication.",
+      "leftLabel": "Object",
+      "type": "method"
+    },
+    {
       "name": "getElement",
       "text": "getElement()",
       "snippet": null,
@@ -10105,6 +10137,22 @@
       "snippet": "getSelectedText(${1:options})",
       "description": "Get the selected text of the most recently added selection.",
       "leftLabel": "String|null",
+      "type": "method"
+    },
+    {
+      "name": "getSelectionPreview",
+      "text": "getSelectionPreview()",
+      "snippet": null,
+      "description": "Read the current drag geometry without enumerating selections. The immutable anchor and head are screen positions, including virtual space. bufferPosition is the moving head clipped to actual text. The rectangle describes intent and can span rows too short to produce a selection.",
+      "leftLabel": "Object|null",
+      "type": "method"
+    },
+    {
+      "name": "getSelectionPreviewRows",
+      "text": "getSelectionPreviewRows()",
+      "snippet": null,
+      "description": "Get inclusive runs of rows that would receive cursors or selected text. Skips short lines and includes retained selections. Buffer rows retain repeated cursors on wrapped lines. The result is shared across observers.",
+      "leftLabel": "Object|null",
       "type": "method"
     },
     {
@@ -10820,6 +10868,22 @@
       "type": "method"
     },
     {
+      "name": "onDidChangeDisplayCursorBufferPosition",
+      "text": null,
+      "snippet": "onDidChangeDisplayCursorBufferPosition(${1:callback})",
+      "description": "Follow one display position across preview and committed cursor changes. While a block is being published its intermediate cursors are skipped.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "onDidChangeDisplaySelection",
+      "text": null,
+      "snippet": "onDidChangeDisplaySelection(${1:callback})",
+      "description": "Observe both committed selections and temporary previews. Read the latest display selection in the view's next scheduled update.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
       "name": "onDidChangeEncoding",
       "text": null,
       "snippet": "onDidChangeEncoding(${1:callback})",
@@ -10900,10 +10964,26 @@
       "type": "method"
     },
     {
+      "name": "onDidChangeSelectionPreview",
+      "text": null,
+      "snippet": "onDidChangeSelectionPreview(${1:callback})",
+      "description": "Observe preview changes before the selection list is materialized. The final null follows publication or cancellation. A preview never emits committed cursor events or changes the targets of editor queries.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
       "name": "onDidChangeSelectionRange",
       "text": null,
       "snippet": "onDidChangeSelectionRange(${1:callback})",
       "description": "Calls your callback when a selection's screen range changes.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "onDidChangeSelectionSet",
+      "text": null,
+      "snippet": "onDidChangeSelectionSet(${1:callback})",
+      "description": "Observe the complete set of committed selections. Synchronous editor transactions and decoration batches coalesce changes into one signal. Individual cursor and selection events still fire in their original order.",
       "leftLabel": "Disposable",
       "type": "method"
     },
@@ -10951,7 +11031,7 @@
       "name": "onDidInsertText",
       "text": null,
       "snippet": "onDidInsertText(${1:callback})",
-      "description": "Calls your callback after text has been inserted. Called once per published insertion. Worker-backed automatic indentation is prepared before publication, including Enter, typing and multiline paste. Cancelled preparation emits no insertion.",
+      "description": "Calls your callback after text has been inserted. Called once per published insertion. Worker-backed automatic indentation is prepared before publication, including Enter, typing and multiline paste. Cancelled preparation emits no insertion. Independent single-line multicursor edits publish in buffer order after the whole batch has been applied.",
       "leftLabel": "Disposable",
       "type": "method"
     },
@@ -11814,6 +11894,14 @@
       "type": "method"
     },
     {
+      "name": "screenPositionForColumnSelection",
+      "text": null,
+      "snippet": "screenPositionForColumnSelection(${1:event})",
+      "description": "Resolve a pointer against rendered text, counting spaces beyond line ends.",
+      "leftLabel": "Object",
+      "type": "method"
+    },
+    {
       "name": "scrollToBottom",
       "text": "scrollToBottom()",
       "snippet": null,
@@ -11827,6 +11915,14 @@
       "snippet": null,
       "description": "Scrolls the editor to the top.",
       "leftLabel": null,
+      "type": "method"
+    },
+    {
+      "name": "updateDragScroll",
+      "text": null,
+      "snippet": "updateDragScroll(${1:event}, ${2:update})",
+      "description": "Advance drag scrolling before resolving the pointer, then flush the combined update if scrolling moved the viewport.",
+      "leftLabel": "Boolean",
       "type": "method"
     }
   ],
@@ -13959,6 +14055,14 @@
       "text": "markdown",
       "description": "Documented API namespace.",
       "type": "property"
+    },
+    {
+      "name": "highlightText",
+      "text": null,
+      "snippet": "highlightText(${1:text}, ${2:scopeName}, ${3:options})",
+      "description": "Highlight literal text using the active syntax theme. Each line is a div with class \"line\" containing text nodes and syntax spans.",
+      "leftLabel": "Promise<DocumentFragment|null>",
+      "type": "method"
     },
     {
       "name": "removeDiacritics",
