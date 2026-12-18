@@ -9679,7 +9679,7 @@
       "name": "getCommandScrollDistance",
       "text": "getCommandScrollDistance()",
       "snippet": null,
-      "description": "Distance scrolled by editor:scroll-up and editor:scroll-down, measured in editor heights. Seeded from config; the increase/decrease scroll distance commands adjust it per editor.",
+      "description": "Distance of one normal scroll step in editor heights. Precise scrolling uses one quarter of this distance over the same duration. Both modes leave the cursor in place in the document.",
       "leftLabel": "Number",
       "type": "method"
     },
@@ -9687,7 +9687,7 @@
       "name": "getCommandScrollDuration",
       "text": "getCommandScrollDuration()",
       "snippet": null,
-      "description": "Maximum animation duration in milliseconds for editor:scroll-up and editor:scroll-down. Long movements and existing velocity can shorten it. A duration of zero scrolls without a glide.",
+      "description": "Time in milliseconds for one normal or precise scroll step. With smooth scrolling enabled, holding either shortcut continues at the same speed. Zero selects immediate steps with system key repeat.",
       "leftLabel": "Number",
       "type": "method"
     },
@@ -10127,7 +10127,7 @@
       "name": "getSmoothScrolling",
       "text": "getSmoothScrolling()",
       "snippet": null,
-      "description": "Are mouse wheel and scroll command movements animated?",
+      "description": "Is smooth scrolling enabled for wheel input, scroll commands and held Up and Down keys?",
       "leftLabel": "Boolean",
       "type": "method"
     },
