@@ -6382,9 +6382,9 @@
     {
       "name": "bindNavigation",
       "text": null,
-      "snippet": "bindNavigation(${1:element})",
-      "description": "Bind shared viewport navigation to a read-only DOM scrollport. Owns scoped arrow, page, document-edge and Space bindings while leaving controls, editable content and nested scrollports to their own handlers. Accepted navigation reveals transient chrome even at a boundary; wheel, rendering and automatic scrolling remain quiet.",
-      "leftLabel": "Disposable",
+      "snippet": "bindNavigation(${1:element}, ${2:options})",
+      "description": "Bind shared viewport navigation to a read-only DOM scrollport. Owns scoped arrow, page, document-edge, Space and normal and precise scroll step bindings. Controls, editable content and nested scrollports keep their own handlers.",
+      "leftLabel": "Object",
       "type": "method"
     },
     {
@@ -6393,6 +6393,14 @@
       "snippet": "createActivity(${1:element}, ${2:onChange})",
       "description": "Create the shared activity timer for renderer-owned scrollbar chrome.",
       "leftLabel": "Object|null",
+      "type": "method"
+    },
+    {
+      "name": "createPageScroller",
+      "text": null,
+      "snippet": "createPageScroller(${1:element}, ${2:options})",
+      "description": "Create a scroll step controller for a view with its own commands and keymaps. Call scroll(event, direction, { precise }) from a command with direction -1 or 1. Use scrollTo(options) for native reveals so a step can supersede them before their first frame. Call interrupt() before other navigation and dispose() when the view is destroyed.",
+      "leftLabel": "Object",
       "type": "method"
     },
     {
