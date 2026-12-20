@@ -6384,7 +6384,7 @@
       "text": null,
       "snippet": "bindNavigation(${1:element}, ${2:options})",
       "description": "Bind shared viewport navigation to a read-only DOM scrollport. Owns scoped arrow, page, document-edge, Space and normal and precise scroll step bindings. Controls, editable content and nested scrollports keep their own handlers.",
-      "leftLabel": "Object",
+      "leftLabel": "Disposable",
       "type": "method"
     },
     {
