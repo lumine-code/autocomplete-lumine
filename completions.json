@@ -6022,6 +6022,14 @@
       "type": "method"
     },
     {
+      "name": "compareText",
+      "text": null,
+      "snippet": "compareText(${1:oldText}, ${2:newText}, ${3:options})",
+      "description": "Compare two strings without reading either side from the worktree. Returns zero-context hunks in the same coordinates as getLineDiffsAsync.",
+      "leftLabel": "Promise<Array<Object>>",
+      "type": "method"
+    },
+    {
       "name": "executeGit",
       "text": null,
       "snippet": "executeGit(${1:args}, ${2:workingDirectory}, ${3:options})",
@@ -6375,7 +6383,7 @@
       "name": "attach",
       "text": null,
       "snippet": "attach(${1:element}, ${2:options})",
-      "description": "Attach shared scrollbar chrome without wrapping or reparenting the scrollport.",
+      "description": "Attach shared scrollbar chrome without wrapping or reparenting the scrollport. A list with the data-scroll-wheel attribute also uses editor wheel input. Lists that bind navigation directly can supply the wheel option instead.",
       "leftLabel": "Object|null",
       "type": "method"
     },
