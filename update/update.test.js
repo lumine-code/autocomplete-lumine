@@ -63,6 +63,30 @@ test("keeps inherited instance API slots and places properties before methods", 
   assert.equal(child[3].snippet, "shared(${1:newValue})");
 });
 
+test("offers named fields on InputDialog while keeping SelectList query-only", () => {
+  const api = emptyApi({
+    classes: [
+      {
+        name: "InputDialog",
+        members: [
+          member("getQuery", "method", { category: "Query" }),
+          member("getValues", "method", { category: "Fields" }),
+        ],
+      },
+      { name: "SelectList", superClass: "InputDialog", members: [member("getItems")] },
+    ],
+  });
+  const { InputDialog, SelectList } = completionsFromApi(api);
+  assert.deepEqual(
+    InputDialog.map((item) => item.name),
+    ["getQuery", "getValues"],
+  );
+  assert.deepEqual(
+    SelectList.map((item) => item.name),
+    ["getItems", "getQuery"],
+  );
+});
+
 test("preserves object properties and accessors instead of generating calls", () => {
   const api = emptyApi({
     objects: [

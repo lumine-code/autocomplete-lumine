@@ -3284,6 +3284,14 @@
       "type": "method"
     },
     {
+      "name": "focusField",
+      "text": null,
+      "snippet": "focusField(${1:id})",
+      "description": "Move focus to a field without replacing its selection.",
+      "leftLabel": "void",
+      "type": "method"
+    },
+    {
       "name": "getActions",
       "text": "getActions()",
       "snippet": null,
@@ -3313,6 +3321,14 @@
       "snippet": null,
       "description": "Return the root element rendered for this dialog.",
       "leftLabel": "HTMLElement",
+      "type": "method"
+    },
+    {
+      "name": "getFieldEditor",
+      "text": null,
+      "snippet": "getFieldEditor(${1:id})",
+      "description": "Return the mini editor for a named field.",
+      "leftLabel": "TextEditor",
       "type": "method"
     },
     {
@@ -3396,6 +3412,14 @@
       "type": "method"
     },
     {
+      "name": "getValues",
+      "text": "getValues()",
+      "snippet": null,
+      "description": "Return a frozen record of the current text in all named fields. Throws ERR_DIALOG_QUERY_TOO_LARGE before reading text if any field exceeds its limit.",
+      "leftLabel": "Object",
+      "type": "method"
+    },
+    {
       "name": "hasAvailableActions",
       "text": null,
       "snippet": "hasAvailableActions(${1:context})",
@@ -3432,6 +3456,14 @@
       "text": null,
       "snippet": "onDidChangeQuery(${1:callback})",
       "description": "Invoke a callback when the query changes.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
+      "name": "onDidChangeValues",
+      "text": null,
+      "snippet": "onDidChangeValues(${1:callback})",
+      "description": "Observe edits and whole-form replacements while all fields fit their limits.",
       "leftLabel": "Disposable",
       "type": "method"
     },
@@ -3487,7 +3519,7 @@
       "name": "reset",
       "text": "reset()",
       "snippet": null,
-      "description": "Clears the query editor text.",
+      "description": "Clear the query or all form fields.",
       "leftLabel": "void",
       "type": "method"
     },
@@ -3520,6 +3552,14 @@
       "text": null,
       "snippet": "setContentElement(${1:contentElement})",
       "description": "Replace the caller-owned content element.",
+      "leftLabel": "Promise<void>",
+      "type": "method"
+    },
+    {
+      "name": "setFieldStatus",
+      "text": null,
+      "snippet": "setFieldStatus(${1:id}, ${2:status})",
+      "description": "Replace the description until this field changes. Pass null to restore it.",
       "leftLabel": "Promise<void>",
       "type": "method"
     },
@@ -3588,6 +3628,14 @@
       "type": "method"
     },
     {
+      "name": "setValues",
+      "text": null,
+      "snippet": "setValues(${1:values})",
+      "description": "Replace all field values together, clearing omitted fields.",
+      "leftLabel": "Promise<void>",
+      "type": "method"
+    },
+    {
       "name": "update",
       "text": null,
       "snippet": "update(${1:props})",
@@ -3617,7 +3665,7 @@
       "name": "focus",
       "text": "focus()",
       "snippet": null,
-      "description": "Focus the model's query editor.",
+      "description": "Focus the current field or the query editor.",
       "leftLabel": "void",
       "type": "method"
     },
@@ -3713,7 +3761,7 @@
       "name": "restoreQuery",
       "text": "restoreQuery()",
       "snippet": null,
-      "description": "Restore and select the query remembered from the previous session.",
+      "description": "Restore the previous query or complete form draft and select the active input.",
       "leftLabel": "Boolean",
       "type": "method"
     },
@@ -7557,7 +7605,7 @@
       "name": "reset",
       "text": "reset()",
       "snippet": null,
-      "description": "Clears the query editor text.",
+      "description": "Clear the query or all form fields.",
       "leftLabel": "void",
       "type": "method"
     },
@@ -7839,7 +7887,7 @@
       "name": "focus",
       "text": "focus()",
       "snippet": null,
-      "description": "Focus the model's query editor.",
+      "description": "Focus the current field or the query editor.",
       "leftLabel": "void",
       "type": "method"
     },
@@ -7935,7 +7983,7 @@
       "name": "restoreQuery",
       "text": "restoreQuery()",
       "snippet": null,
-      "description": "Restore and select the query remembered from the previous session.",
+      "description": "Restore the previous query or complete form draft and select the active input.",
       "leftLabel": "Boolean",
       "type": "method"
     },
@@ -12913,7 +12961,7 @@
       "name": "buildInputDialog",
       "text": null,
       "snippet": "buildInputDialog(${1:options})",
-      "description": "Create a detached InputDialog model whose query editor is the value.",
+      "description": "Create a detached InputDialog for one query or an ordered form.",
       "leftLabel": "InputDialog",
       "type": "method"
     },

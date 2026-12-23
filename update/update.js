@@ -85,11 +85,16 @@ function instanceMembersFor(cls, classesByName, visiting = new Set()) {
   const nextVisiting = new Set(visiting).add(cls.name);
   const inherited = cls.superClass ? classesByName.get(cls.superClass) : null;
   const members = inherited ? instanceMembersFor(inherited, classesByName, nextVisiting) : [];
+  // SelectList shares InputDialog's query mode. Its factory rejects named
+  // fields, so the form-only API is unavailable on every list instance.
+  const queryOnly = cls.name === "SelectList" && inherited?.name === "InputDialog";
   const byApiSlot = new Map(
-    members.map((member) => [
-      `${["property", "get", "set"].includes(member.kind) ? "property" : member.kind}:${member.name}`,
-      member,
-    ]),
+    members
+      .filter((member) => !queryOnly || member.category !== "Fields")
+      .map((member) => [
+        `${["property", "get", "set"].includes(member.kind) ? "property" : member.kind}:${member.name}`,
+        member,
+      ]),
   );
   for (const member of cls.members.filter(
     (candidate) => !candidate.static && candidate.kind !== "constructor",
