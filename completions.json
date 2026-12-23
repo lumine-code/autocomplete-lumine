@@ -3332,6 +3332,14 @@
       "type": "method"
     },
     {
+      "name": "getFieldElement",
+      "text": null,
+      "snippet": "getFieldElement(${1:id})",
+      "description": "Return a named field's mini editor element or select box button.",
+      "leftLabel": "HTMLElement",
+      "type": "method"
+    },
+    {
       "name": "getHeaderElement",
       "text": "getHeaderElement()",
       "snippet": null,
@@ -3415,7 +3423,7 @@
       "name": "getValues",
       "text": "getValues()",
       "snippet": null,
-      "description": "Return a frozen record of the current text in all named fields. Throws ERR_DIALOG_QUERY_TOO_LARGE before reading text if any field exceeds its limit.",
+      "description": "Return a frozen record of text and selected values in all named fields. Throws ERR_DIALOG_QUERY_TOO_LARGE before reading text if any field exceeds its limit.",
       "leftLabel": "Object",
       "type": "method"
     },
@@ -3612,6 +3620,14 @@
       "type": "method"
     },
     {
+      "name": "setReadOnly",
+      "text": null,
+      "snippet": "setReadOnly(${1:readOnly})",
+      "description": "Lock or unlock the named fields and form submission. The owner controls cancellation.",
+      "leftLabel": "void",
+      "type": "method"
+    },
+    {
       "name": "setSource",
       "text": null,
       "snippet": "setSource(${1:source})",
@@ -3631,7 +3647,7 @@
       "name": "setValues",
       "text": null,
       "snippet": "setValues(${1:values})",
-      "description": "Replace all field values together, clearing omitted fields.",
+      "description": "Replace all field values together. Omitted text clears and choices reset to the first enabled item.",
       "leftLabel": "Promise<void>",
       "type": "method"
     },
@@ -3641,6 +3657,14 @@
       "snippet": "update(${1:props})",
       "description": "Update one or more documented dialog options.",
       "leftLabel": "Promise<void>",
+      "type": "method"
+    },
+    {
+      "name": "validateFields",
+      "text": "validateFields()",
+      "snippet": null,
+      "description": "Run synchronous field validators against one snapshot and focus the first error. Confirmation performs this check automatically.",
+      "leftLabel": "Boolean",
       "type": "method"
     }
   ],
