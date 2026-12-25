@@ -11942,6 +11942,14 @@
       "type": "method"
     },
     {
+      "name": "onWillMeasureBlockDecorations",
+      "text": null,
+      "snippet": "onWillMeasureBlockDecorations(${1:callback})",
+      "description": "Update width-dependent block content after the editor lays out its lines and before it measures block heights. Patch existing items synchronously without changing the buffer or forcing an editor update.",
+      "leftLabel": "Disposable",
+      "type": "method"
+    },
+    {
       "name": "pinScrollAnchorToBlockDecoration",
       "text": null,
       "snippet": "pinScrollAnchorToBlockDecoration(${1:blockDecoration})",
