@@ -3,12 +3,6 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
-function deferred() {
-  let resolve;
-  const promise = new Promise((accept) => (resolve = accept));
-  return { promise, resolve };
-}
-
 describe("Native Lumine API completion data", () => {
   let provider, editor;
   beforeEach(async () => {
@@ -94,7 +88,7 @@ describe("Native Lumine API completion data", () => {
   for (const retire of ["signal", "document", "package"]) {
     it(`does not return suggestions after its ${retire} retires during import`, async (t) => {
       const classes = require("../../completions.json");
-      const importing = deferred();
+      const importing = Promise.withResolvers();
       t.mock.method(provider, "loadClasses", () => importing.promise);
       const controller = new AbortController();
       const pending = provider.getSuggestions(request(editor, controller.signal));
@@ -107,7 +101,7 @@ describe("Native Lumine API completion data", () => {
   }
 
   it("rejects a path changed away and back before the import completes", async (t) => {
-    const importing = deferred();
+    const importing = Promise.withResolvers();
     t.mock.method(provider, "loadClasses", () => importing.promise);
     const pending = provider.getSuggestions(request(editor));
     const original = editor.getPath();
@@ -118,7 +112,7 @@ describe("Native Lumine API completion data", () => {
   });
 
   it("rechecks package membership after an invalidation during import", async (t) => {
-    const importing = deferred();
+    const importing = Promise.withResolvers();
     editor.getBuffer().setPath(path.join(lumine.getConfigDirPath(), "example.js"));
     const manifest = t.mock.method(provider, "readMetadata", () => ({
       engines: { lumine: "^1.0.0" },
@@ -132,7 +126,7 @@ describe("Native Lumine API completion data", () => {
   });
 
   it("releases waiting callers on unload before the shared import settles", async (t) => {
-    const importing = deferred();
+    const importing = Promise.withResolvers();
     t.mock.method(provider, "loadClasses", () => importing.promise);
     const pending = provider.getSuggestions(request(editor));
     provider.unload();
@@ -181,7 +175,7 @@ describe("Native Lumine API completion data", () => {
   it("keeps completion data from a retired generation out of the reloaded provider", async (t) => {
     const oldProvider = provider;
     const classes = require("../../completions.json");
-    const importing = deferred();
+    const importing = Promise.withResolvers();
     t.mock.method(provider, "loadClasses", () => importing.promise);
     const pending = provider.getSuggestions(request(editor));
     await lumine.packages.unloadPackage("autocomplete-lumine");
