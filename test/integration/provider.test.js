@@ -1,8 +1,10 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
 const temp = require("@lumine-code/fs-temp");
-const completions = require("../completions.json");
+const completions = require("../../completions.json");
 
 describe("Lumine API autocompletions", () => {
   let [editor, provider] = [];
@@ -36,41 +38,49 @@ describe("Lumine API autocompletions", () => {
   const completionNamed = (name) => getCompletions().find((completion) => completion.name === name);
 
   beforeEach(async () => {
-    jasmine.useRealClock();
     await lumine.packages.activatePackage("autocomplete-lumine");
     provider = lumine.packages
       .getActivePackage("autocomplete-lumine")
       .mainModule.provideAutocomplete();
     await provider.ensureCompletions();
-    expect(Object.keys(provider.completions).length).toBeGreaterThan(0);
+    assert.ok(Object.keys(provider.completions).length > 0);
     await lumine.workspace.open("test.js");
     editor = lumine.workspace.getActiveTextEditor();
   });
 
-  it("reads bounded context for API access near the end of a very long line", () => {
+  it("reads bounded context for API access near the end of a very long line", (t) => {
     editor.setText("x".repeat(100000) + " lumine.workspace.");
-    spyOn(provider, "isEditingALuminePackageFile").and.returnValue(true);
-    const completions = spyOn(provider, "getCompletions").and.returnValue([]);
+    t.mock.method(provider, "isEditingALuminePackageFile", () => true);
+    const completions = t.mock.method(provider, "getCompletions", () => []);
     const original = editor.getTextInRange.bind(editor);
-    const reads = spyOn(editor, "getTextInRange").and.callFake(([start, end]) => {
-      expect(end[1] - start[1]).toBeLessThanOrEqual(4097);
+    const reads = t.mock.method(editor, "getTextInRange", ([start, end]) => {
+      assert.ok(end[1] - start[1] <= 4097);
       return original([start, end]);
     });
     provider.getSuggestions({ editor, bufferPosition: editor.getBuffer().getEndPosition() });
-    expect(reads.calls.count()).toBe(1);
-    const [[start, end]] = reads.calls.mostRecent().args;
-    expect(end[1] - start[1]).toBeLessThanOrEqual(128);
-    expect(completions).toHaveBeenCalledWith("lumine.workspace.");
+    assert.equal(reads.mock.callCount(), 1);
+    const [[start, end]] = reads.mock.calls.at(-1).arguments;
+    assert.ok(end[1] - start[1] <= 128);
+    assert.ok(
+      completions.mock.calls.some((call) =>
+        require("node:util").isDeepStrictEqual(call.arguments, ["lumine.workspace."]),
+      ),
+    );
     const longProperty = "lumine." + "a".repeat(300);
     editor.setText("x".repeat(100_000) + " " + longProperty);
     provider.getSuggestions({ editor, bufferPosition: editor.getBuffer().getEndPosition() });
-    expect(completions).toHaveBeenCalledWith(longProperty);
+    assert.ok(
+      completions.mock.calls.some((call) =>
+        require("node:util").isDeepStrictEqual(call.arguments, [longProperty]),
+      ),
+    );
     editor.setText("lumine." + "a.".repeat(3000));
-    completions.calls.reset();
-    expect(
+    completions.mock.resetCalls();
+    assert.deepEqual(
       provider.getSuggestions({ editor, bufferPosition: editor.getBuffer().getEndPosition() }),
-    ).toEqual([]);
-    expect(completions).not.toHaveBeenCalled();
+      [],
+    );
+    assert.equal(completions.mock.callCount(), 0);
   });
 
   it("only includes completions in files that are in a Lumine package or Lumine core", () => {
@@ -78,12 +88,12 @@ describe("Lumine API autocompletions", () => {
     lumine.project.setPaths([emptyProjectPath]);
 
     return lumine.workspace.open("empty.js").then(() => {
-      expect(provider.isInLuminePackage(emptyProjectPath)).toBe(false);
+      assert.equal(provider.isInLuminePackage(emptyProjectPath), false);
       editor = lumine.workspace.getActiveTextEditor();
       editor.setText("lumine.");
       editor.setCursorBufferPosition([0, Infinity]);
 
-      expect(getCompletions()).toBeUndefined();
+      assert.equal(getCompletions(), undefined);
     });
   });
 
@@ -92,12 +102,12 @@ describe("Lumine API autocompletions", () => {
     lumine.project.setPaths([emptyProjectPath]);
 
     return lumine.workspace.open(".lumine/init.js").then(() => {
-      expect(provider.isInLuminePackage(emptyProjectPath)).toBe(false);
+      assert.equal(provider.isInLuminePackage(emptyProjectPath), false);
       editor = lumine.workspace.getActiveTextEditor();
       editor.setText("lumine.");
       editor.setCursorBufferPosition([0, Infinity]);
 
-      expect(getCompletions()).not.toBeUndefined();
+      assert.notEqual(getCompletions(), undefined);
     });
   });
 
@@ -109,7 +119,7 @@ describe("Lumine API autocompletions", () => {
       editor = lumine.workspace.getActiveTextEditor();
       editor.setText("lumine.");
       editor.setCursorBufferPosition([0, Infinity]);
-      expect(getCompletions()).toBeUndefined();
+      assert.equal(getCompletions(), undefined);
     });
   });
 
@@ -118,9 +128,9 @@ describe("Lumine API autocompletions", () => {
     // and never re-sorts across providers, so priority alone decides position.
     // The general-purpose tier is 2; see "Ranking" in autocomplete's
     // `docs/autocomplete.provider.md` for the ladder these come from.
-    expect(provider.suggestionPriority).toBeGreaterThan(2);
+    assert.ok(provider.suggestionPriority > 2);
     // Below this a provider using `excludeLowerPriority` drops this one.
-    expect(provider.inclusionPriority).toBeGreaterThan(0);
+    assert.ok(provider.inclusionPriority > 0);
   });
 
   it("includes completions in a package that is not itself a project root", () => {
@@ -137,12 +147,15 @@ describe("Lumine API autocompletions", () => {
     lumine.project.setPaths([workspacePath]);
 
     return lumine.workspace.open(path.join(packagePath, "lib", "main.js")).then(() => {
-      expect(provider.isInLuminePackage(workspacePath)).toBe(false);
+      assert.equal(provider.isInLuminePackage(workspacePath), false);
       editor = lumine.workspace.getActiveTextEditor();
       editor.setText("lumine.");
       editor.setCursorBufferPosition([0, Infinity]);
 
-      expect(getCompletions().some(({ text }) => text === "workspace")).toBe(true);
+      assert.equal(
+        getCompletions().some(({ text }) => text === "workspace"),
+        true,
+      );
     });
   });
 
@@ -176,101 +189,105 @@ describe("Lumine API autocompletions", () => {
     });
 
     it("enables completions after a missing manifest is created", async () => {
-      expect(getCompletions()).toBeUndefined();
+      assert.equal(getCompletions(), undefined);
       await changeManifest(() => writeManifest(metadata));
-      expect(getCompletions().some(({ text }) => text === "workspace")).toBe(true);
+      assert.equal(
+        getCompletions().some(({ text }) => text === "workspace"),
+        true,
+      );
     });
 
     it("updates both classifications when engines change", async () => {
       await changeManifest(() => writeManifest(metadata));
-      expect(getCompletions()).not.toBeUndefined();
+      assert.notEqual(getCompletions(), undefined);
       await changeManifest(() => writeManifest({ name: "new-package", engines: { node: ">=24" } }));
-      expect(getCompletions()).toBeUndefined();
+      assert.equal(getCompletions(), undefined);
       await changeManifest(() => writeManifest(metadata));
-      expect(getCompletions()).not.toBeUndefined();
+      assert.notEqual(getCompletions(), undefined);
     });
 
     it("disables completions after the manifest is deleted", async () => {
       await changeManifest(() => writeManifest(metadata));
-      expect(getCompletions()).not.toBeUndefined();
+      assert.notEqual(getCompletions(), undefined);
       await changeManifest(() => fs.unlinkSync(manifestPath));
-      expect(getCompletions()).toBeUndefined();
+      assert.equal(getCompletions(), undefined);
     });
 
     it("rereads a malformed manifest after it is repaired", async () => {
       await changeManifest(() => fs.writeFileSync(manifestPath, "{"));
-      expect(getCompletions()).toBeUndefined();
+      assert.equal(getCompletions(), undefined);
       await changeManifest(() => writeManifest(metadata));
-      expect(getCompletions()).not.toBeUndefined();
+      assert.notEqual(getCompletions(), undefined);
     });
 
     it("refreshes Lumine core classification when its name changes", async () => {
       await changeManifest(() => writeManifest({ name: "lumine" }));
-      expect(getCompletions()).not.toBeUndefined();
+      assert.notEqual(getCompletions(), undefined);
       await changeManifest(() => writeManifest({ name: "unrelated" }));
-      expect(getCompletions()).toBeUndefined();
+      assert.equal(getCompletions(), undefined);
     });
 
-    it("expires cached classification for files outside project roots", () => {
+    it("expires cached classification for files outside project roots", (t) => {
       lumine.project.setPaths([]);
-      const clock = spyOn(Date, "now").and.returnValue(100);
-      expect(getCompletions()).toBeUndefined();
+      const clock = t.mock.method(Date, "now", () => 100);
+      assert.equal(getCompletions(), undefined);
       writeManifest(metadata);
-      expect(getCompletions()).toBeUndefined();
-      clock.and.returnValue(1100);
-      expect(getCompletions()).not.toBeUndefined();
+      assert.equal(getCompletions(), undefined);
+      clock.mock.mockImplementation(() => 1100);
+      assert.notEqual(getCompletions(), undefined);
       fs.unlinkSync(manifestPath);
-      clock.and.returnValue(2100);
-      expect(getCompletions()).toBeUndefined();
+      clock.mock.mockImplementation(() => 2100);
+      assert.equal(getCompletions(), undefined);
     });
 
-    it("refreshes classification after project roots change", () => {
-      spyOn(Date, "now").and.returnValue(100);
-      expect(getCompletions()).toBeUndefined();
+    it("refreshes classification after project roots change", (t) => {
+      t.mock.method(Date, "now", () => 100);
+      assert.equal(getCompletions(), undefined);
       writeManifest(metadata);
       lumine.project.setPaths([]);
-      expect(getCompletions()).not.toBeUndefined();
+      assert.notEqual(getCompletions(), undefined);
     });
 
-    it("rereads manifests after filesystem observation is invalidated", () => {
-      spyOn(Date, "now").and.returnValue(100);
-      expect(getCompletions()).toBeUndefined();
+    it("rereads manifests after filesystem observation is invalidated", (t) => {
+      t.mock.method(Date, "now", () => 100);
+      assert.equal(getCompletions(), undefined);
       writeManifest(metadata);
       lumine.project.emitter.emit("did-invalidate-files", {
         rootPaths: [packagePath],
         reason: "watcher-reconnected",
         generation: 2,
       });
-      expect(getCompletions()).not.toBeUndefined();
+      assert.notEqual(getCompletions(), undefined);
     });
 
-    it("reuses the cache and skips filesystem work for unrelated prefixes", () => {
+    it("reuses the cache and skips filesystem work for unrelated prefixes", (t) => {
       writeManifest(metadata);
-      const clock = spyOn(Date, "now").and.returnValue(100);
-      const read = spyOn(provider, "readMetadata").and.callThrough();
-      expect(getCompletions()).not.toBeUndefined();
-      const reads = read.calls.count();
-      expect(reads).toBeGreaterThan(0);
+      const clock = t.mock.method(Date, "now", () => 100);
+      const read = t.mock.method(provider, "readMetadata");
+      assert.notEqual(getCompletions(), undefined);
+      const reads = read.mock.callCount();
+      assert.ok(reads > 0);
       getCompletions();
-      expect(read.calls.count()).toBe(reads);
-      clock.and.returnValue(2100);
+      assert.equal(read.mock.callCount(), reads);
+      clock.mock.mockImplementation(() => 2100);
       editor.setText("unrelated.");
       editor.setCursorBufferPosition([0, Infinity]);
-      expect(getCompletions()).toEqual([]);
-      expect(read.calls.count()).toBe(reads);
+      assert.deepEqual(getCompletions(), []);
+      assert.equal(read.mock.callCount(), reads);
     });
 
     it("releases subscriptions and cached paths when the package unloads", async () => {
-      expect(getCompletions()).toBeUndefined();
+      assert.equal(getCompletions(), undefined);
       const previousProvider = provider;
       const events = ["did-change-files", "did-change-paths", "did-invalidate-files"];
       const listenerCounts = events.map((event) =>
         lumine.project.emitter.listenerCountForEventName(event),
       );
       await lumine.packages.deactivatePackage("autocomplete-lumine");
-      expect(previousProvider.packageDirectoryCache.size).toBe(0);
+      assert.equal(previousProvider.packageDirectoryCache.size, 0);
       events.forEach((event, index) => {
-        expect(lumine.project.emitter.listenerCountForEventName(event)).toBe(
+        assert.equal(
+          lumine.project.emitter.listenerCountForEventName(event),
           listenerCounts[index] - 1,
         );
       });
@@ -279,7 +296,7 @@ describe("Lumine API autocompletions", () => {
       provider = lumine.packages
         .getActivePackage("autocomplete-lumine")
         .mainModule.provideAutocomplete();
-      expect(getCompletions()).not.toBeUndefined();
+      assert.notEqual(getCompletions(), undefined);
     });
   });
 
@@ -288,87 +305,100 @@ describe("Lumine API autocompletions", () => {
     editor.setCursorBufferPosition([0, Infinity]);
 
     // Instance properties are sorted ahead of methods.
-    expect(getCompletions().some(({ text }) => text === "application")).toBe(true);
-    expect(getCompletions().some(({ text }) => text === "window")).toBe(true);
-    expect(getCompletions().some(({ text }) => text === "clipboard")).toBe(true);
+    assert.equal(
+      getCompletions().some(({ text }) => text === "application"),
+      true,
+    );
+    assert.equal(
+      getCompletions().some(({ text }) => text === "window"),
+      true,
+    );
+    assert.equal(
+      getCompletions().some(({ text }) => text === "clipboard"),
+      true,
+    );
 
     editor.setText("var c = lumine.");
     editor.setCursorBufferPosition([0, Infinity]);
-    expect(getCompletions().some(({ text }) => text === "clipboard")).toBe(true);
+    assert.equal(
+      getCompletions().some(({ text }) => text === "clipboard"),
+      true,
+    );
 
     editor.setText("lumine.c");
     editor.setCursorBufferPosition([0, Infinity]);
 
     const clipboard = completionNamed("clipboard");
-    expect(clipboard.type).toBe("property");
-    expect(clipboard.leftLabel).toBe("Clipboard");
-    expect(completionNamed("commands").type).toBe("property");
-    expect(completionNamed("config").type).toBe("property");
+    assert.equal(clipboard.type, "property");
+    assert.equal(clipboard.leftLabel, "Clipboard");
+    assert.equal(completionNamed("commands").type, "property");
+    assert.equal(completionNamed("config").type, "property");
 
-    expect(completionNamed("confirm")).toBeUndefined();
+    assert.equal(completionNamed("confirm"), undefined);
   });
 
   it("includes methods on lumine global properties", () => {
     editor.setText("lumine.clipboard.");
     editor.setCursorBufferPosition([0, Infinity]);
 
-    expect(getCompletions().length).toBeGreaterThan(0);
-    expect(completionNamed("read").text).toBe("read()");
-    expect(completionNamed("write").snippet).toBe("write(${1:text}, ${2:metadata})");
+    assert.ok(getCompletions().length > 0);
+    assert.equal(completionNamed("read").text, "read()");
+    assert.equal(completionNamed("write").snippet, "write(${1:text}, ${2:metadata})");
 
     editor.setText("lumine.window.");
     editor.setCursorBufferPosition([0, Infinity]);
-    expect(completionNamed("getId").text).toBe("getId()");
-    expect(completionNamed("broadcast").snippet).toMatch(/^broadcast\(/);
-    expect(completionNamed("confirm").snippet).toMatch(/^confirm\(/);
+    assert.equal(completionNamed("getId").text, "getId()");
+    assert.match(completionNamed("broadcast").snippet, /^broadcast\(/);
+    assert.match(completionNamed("confirm").snippet, /^confirm\(/);
 
     editor.setText("lumine.application.");
     editor.setCursorBufferPosition([0, Infinity]);
-    expect(completionNamed("getPath").snippet).toBe("getPath(${1:name})");
-    expect(completionNamed("getVersion").text).toBe("getVersion()");
-    expect(completionNamed("openWindow").snippet).toMatch(/^openWindow\(/);
-    expect(completionNamed("restart").text).toBe("restart()");
+    assert.equal(completionNamed("getPath").snippet, "getPath(${1:name})");
+    assert.equal(completionNamed("getVersion").text, "getVersion()");
+    assert.match(completionNamed("openWindow").snippet, /^openWindow\(/);
+    assert.equal(completionNamed("restart").text, "restart()");
 
     editor.setText("lumine.shell.");
     editor.setCursorBufferPosition([0, Infinity]);
-    expect(completionNamed("openExternal").snippet).toMatch(/^openExternal\(/);
+    assert.match(completionNamed("openExternal").snippet, /^openExternal\(/);
 
     editor.setText("lumine.runtime.");
     editor.setCursorBufferPosition([0, Infinity]);
-    expect(completionNamed("whenShellEnvironmentLoaded").text).toBe("whenShellEnvironmentLoaded()");
+    assert.equal(
+      completionNamed("whenShellEnvironmentLoaded").text,
+      "whenShellEnvironmentLoaded()",
+    );
   });
 
   it("includes dialog host factories and inherited host methods", () => {
     const workspaceNames = completions.Workspace.map(({ name }) => name);
-    expect(workspaceNames).toContain("addInputDialog");
-    expect(workspaceNames).toContain("addSelectList");
+    assert.ok(workspaceNames.includes("addInputDialog"));
+    assert.ok(workspaceNames.includes("addSelectList"));
 
     const selectListHostNames = completions.SelectListHost.map(({ name }) => name);
-    expect(selectListHostNames).toContain("getModel");
-    expect(selectListHostNames).toContain("show");
-    expect(selectListHostNames).toContain("showActions");
-    expect(selectListHostNames).toContain("destroy");
+    assert.ok(selectListHostNames.includes("getModel"));
+    assert.ok(selectListHostNames.includes("show"));
+    assert.ok(selectListHostNames.includes("showActions"));
+    assert.ok(selectListHostNames.includes("destroy"));
   });
 
   it("includes public object methods and the callable names of tool functions", () => {
     editor.setText("lumine.tools.");
     editor.setCursorBufferPosition([0, Infinity]);
-    expect(completionNamed("fuzzyMatcher").type).toBe("property");
-    expect(completionNamed("markdown").type).toBe("property");
-    expect(completionNamed("removeDiacritics").snippet).toMatch(/^removeDiacritics\(/);
+    assert.equal(completionNamed("fuzzyMatcher").type, "property");
+    assert.equal(completionNamed("markdown").type, "property");
+    assert.match(completionNamed("removeDiacritics").snippet, /^removeDiacritics\(/);
 
     editor.setText("lumine.tools.fuzzyMatcher.");
     editor.setCursorBufferPosition([0, Infinity]);
-    expect(completionNamed("setCandidates").snippet).toMatch(/^setCandidates\(/);
-    expect(completionNamed("score").snippet).toMatch(/^score\(/);
-    expect(completionNamed("match").snippet).toMatch(/^match\(/);
+    assert.match(completionNamed("setCandidates").snippet, /^setCandidates\(/);
+    assert.match(completionNamed("score").snippet, /^score\(/);
+    assert.match(completionNamed("match").snippet, /^match\(/);
 
     editor.setText("lumine.tools.markdown.");
     editor.setCursorBufferPosition([0, Infinity]);
-    expect(completionNamed("render").snippet).toMatch(/^render\(/);
-    expect(completionNamed("renderMarkdown")).toBeUndefined();
-    expect(completionNamed("applySyntaxHighlighting").snippet).toMatch(
-      /^applySyntaxHighlighting\(/,
-    );
+    assert.match(completionNamed("render").snippet, /^render\(/);
+    assert.equal(completionNamed("renderMarkdown"), undefined);
+    assert.match(completionNamed("applySyntaxHighlighting").snippet, /^applySyntaxHighlighting\(/);
   });
 });

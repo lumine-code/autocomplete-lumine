@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { completionsFromApi } = require("./update");
+const { completionsFromApi } = require("../../update/update");
 
 function member(name, kind = "method", overrides = {}) {
   return {
