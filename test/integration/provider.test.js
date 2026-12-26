@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
-const temp = require("@lumine-code/fs-temp");
+const createProject = (prefix) => fs.mkdtempSync(path.join(lumine.getConfigDirPath(), prefix));
 const completions = require("../../completions.json");
 
 describe("Lumine API autocompletions", () => {
@@ -84,7 +84,7 @@ describe("Lumine API autocompletions", () => {
   });
 
   it("only includes completions in files that are in a Lumine package or Lumine core", () => {
-    const emptyProjectPath = temp.mkdirSync("lumine-project-");
+    const emptyProjectPath = createProject("lumine-project-");
     lumine.project.setPaths([emptyProjectPath]);
 
     return lumine.workspace.open("empty.js").then(() => {
@@ -98,7 +98,7 @@ describe("Lumine API autocompletions", () => {
   });
 
   it("includes completions in .lumine/init", () => {
-    const emptyProjectPath = temp.mkdirSync("some-guy");
+    const emptyProjectPath = createProject("some-guy");
     lumine.project.setPaths([emptyProjectPath]);
 
     return lumine.workspace.open(".lumine/init.js").then(() => {
@@ -112,7 +112,7 @@ describe("Lumine API autocompletions", () => {
   });
 
   it("does not fail when no editor path", () => {
-    const emptyProjectPath = temp.mkdirSync("some-guy");
+    const emptyProjectPath = createProject("some-guy");
     lumine.project.setPaths([emptyProjectPath]);
 
     return lumine.workspace.open().then(() => {
@@ -137,7 +137,7 @@ describe("Lumine API autocompletions", () => {
     // The flat workspace: the root holds one repository per directory and
     // carries no manifest of its own, so the package a file belongs to is
     // found by walking up from that file, not by inspecting the project roots.
-    const workspacePath = temp.mkdirSync("lumine-workspace-");
+    const workspacePath = createProject("lumine-workspace-");
     const packagePath = path.join(workspacePath, "some-package");
     fs.mkdirSync(path.join(packagePath, "lib"), { recursive: true });
     fs.writeFileSync(
@@ -178,7 +178,7 @@ describe("Lumine API autocompletions", () => {
     };
 
     beforeEach(async () => {
-      packagePath = temp.mkdirSync("lumine-manifest-");
+      packagePath = createProject("lumine-manifest-");
       manifestPath = path.join(packagePath, "package.json");
       fs.mkdirSync(path.join(packagePath, "lib"));
       lumine.project.setPaths([packagePath]);

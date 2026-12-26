@@ -42,15 +42,6 @@ module.exports = [
     },
   },
   {
-    files: ["test/integration/**"],
-    rules: {
-      "n/no-unpublished-require": [
-        "error",
-        { allowModules: [...runtimeModules, "@lumine-code/fs-temp"] },
-      ],
-    },
-  },
-  {
     // Maintainer tooling, run by hand from a full checkout; never shipped.
     files: ["update/**", "scripts/**"],
     rules: {
