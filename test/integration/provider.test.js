@@ -61,19 +61,11 @@ describe("Lumine API autocompletions", () => {
     assert.equal(reads.mock.callCount(), 1);
     const [[start, end]] = reads.mock.calls.at(-1).arguments;
     assert.ok(end[1] - start[1] <= 128);
-    assert.ok(
-      completions.mock.calls.some((call) =>
-        require("node:util").isDeepStrictEqual(call.arguments, ["lumine.workspace."]),
-      ),
-    );
+    globalThis.assertCalledWith(completions, "lumine.workspace.");
     const longProperty = "lumine." + "a".repeat(300);
     editor.setText("x".repeat(100_000) + " " + longProperty);
     provider.getSuggestions({ editor, bufferPosition: editor.getBuffer().getEndPosition() });
-    assert.ok(
-      completions.mock.calls.some((call) =>
-        require("node:util").isDeepStrictEqual(call.arguments, [longProperty]),
-      ),
-    );
+    globalThis.assertCalledWith(completions, longProperty);
     editor.setText("lumine." + "a.".repeat(3000));
     completions.mock.resetCalls();
     assert.deepEqual(
