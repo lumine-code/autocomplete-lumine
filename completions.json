@@ -14153,6 +14153,13 @@
       "type": "property"
     },
     {
+      "name": "math",
+      "text": "math",
+      "description": "Typeset TeX off the UI thread using locally installed MathJax. Each request starts with fresh definitions. Use a session when a series of requests should share definitions.",
+      "leftLabel": "math",
+      "type": "property"
+    },
+    {
       "name": "highlightText",
       "text": null,
       "snippet": "highlightText(${1:text}, ${2:scopeName}, ${3:options})",
@@ -14261,6 +14268,106 @@
       "type": "method"
     }
   ],
+  "math": [
+    {
+      "name": "createElement",
+      "text": null,
+      "snippet": "createElement(${1:run}, ${2:options})",
+      "description": "Create a detached element for a text or math run. The wrapper preserves TeX for copying and an accessible name for assistive technology.",
+      "leftLabel": "HTMLElement",
+      "type": "method"
+    },
+    {
+      "name": "createSession",
+      "text": null,
+      "snippet": "createSession(${1:options})",
+      "description": "Create an isolated renderer that retains TeX definitions across requests until disposed.",
+      "leftLabel": "Object",
+      "type": "method"
+    },
+    {
+      "name": "render",
+      "text": null,
+      "snippet": "render(${1:tex}, ${2:options})",
+      "description": "Render one TeX expression without delimiters to a sanitized SVG fragment.",
+      "leftLabel": "Promise<Object>",
+      "type": "method"
+    },
+    {
+      "name": "renderBatch",
+      "text": null,
+      "snippet": "renderBatch(${1:expressions}, ${2:options})",
+      "description": "Convert expressions in order. TeX definitions last for this batch or its enclosing session.",
+      "leftLabel": "Promise<Object[]>",
+      "type": "method"
+    },
+    {
+      "name": "renderLatexRuns",
+      "text": null,
+      "snippet": "renderLatexRuns(${1:source}, ${2:options})",
+      "description": "Split mixed LaTeX text into literal text and typeset math runs. Use render for bare TeX.",
+      "leftLabel": "Promise<Object[]>",
+      "type": "method"
+    },
+    {
+      "name": "warm",
+      "text": null,
+      "snippet": "warm(${1:options})",
+      "description": "Start the math worker early when an upcoming request is likely.",
+      "leftLabel": "Promise<void>",
+      "type": "method"
+    }
+  ],
+  "lumine.tools.math": [
+    {
+      "name": "createElement",
+      "text": null,
+      "snippet": "createElement(${1:run}, ${2:options})",
+      "description": "Create a detached element for a text or math run. The wrapper preserves TeX for copying and an accessible name for assistive technology.",
+      "leftLabel": "HTMLElement",
+      "type": "method"
+    },
+    {
+      "name": "createSession",
+      "text": null,
+      "snippet": "createSession(${1:options})",
+      "description": "Create an isolated renderer that retains TeX definitions across requests until disposed.",
+      "leftLabel": "Object",
+      "type": "method"
+    },
+    {
+      "name": "render",
+      "text": null,
+      "snippet": "render(${1:tex}, ${2:options})",
+      "description": "Render one TeX expression without delimiters to a sanitized SVG fragment.",
+      "leftLabel": "Promise<Object>",
+      "type": "method"
+    },
+    {
+      "name": "renderBatch",
+      "text": null,
+      "snippet": "renderBatch(${1:expressions}, ${2:options})",
+      "description": "Convert expressions in order. TeX definitions last for this batch or its enclosing session.",
+      "leftLabel": "Promise<Object[]>",
+      "type": "method"
+    },
+    {
+      "name": "renderLatexRuns",
+      "text": null,
+      "snippet": "renderLatexRuns(${1:source}, ${2:options})",
+      "description": "Split mixed LaTeX text into literal text and typeset math runs. Use render for bare TeX.",
+      "leftLabel": "Promise<Object[]>",
+      "type": "method"
+    },
+    {
+      "name": "warm",
+      "text": null,
+      "snippet": "warm(${1:options})",
+      "description": "Start the math worker early when an upcoming request is likely.",
+      "leftLabel": "Promise<void>",
+      "type": "method"
+    }
+  ],
   "lumine.tools.markdown": [
     {
       "name": "applySyntaxHighlighting",
@@ -14279,11 +14386,43 @@
       "type": "method"
     },
     {
+      "name": "createMathRenderer",
+      "text": "createMathRenderer()",
+      "snippet": null,
+      "description": "Create math extensions for one Markdown parse. Install markdownIt or marked, then await apply on the sanitized fragment.",
+      "leftLabel": "Object",
+      "type": "method"
+    },
+    {
+      "name": "getSelectionText",
+      "text": null,
+      "snippet": "getSelectionText(${1:selection})",
+      "description": "Return selected text with the TeX source of selected equations in place of their SVG paths.",
+      "leftLabel": "String",
+      "type": "method"
+    },
+    {
+      "name": "mayContainMath",
+      "text": null,
+      "snippet": "mayContainMath(${1:source})",
+      "description": "Check whether Markdown might contain an equation before scheduling asynchronous work.",
+      "leftLabel": "Boolean",
+      "type": "method"
+    },
+    {
       "name": "render",
       "text": null,
       "snippet": "render(${1:content}, ${2:givenOpts})",
       "description": "Takes a Markdown document and renders it as HTML.",
       "leftLabel": "String",
+      "type": "method"
+    },
+    {
+      "name": "renderAsync",
+      "text": null,
+      "snippet": "renderAsync(${1:content}, ${2:options})",
+      "description": "Render Markdown with optional asynchronous equation conversion. Accepts the same options as render.",
+      "leftLabel": "Promise<String>",
       "type": "method"
     }
   ],

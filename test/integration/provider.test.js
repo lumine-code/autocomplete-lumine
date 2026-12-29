@@ -379,6 +379,7 @@ describe("Lumine API autocompletions", () => {
     editor.setCursorBufferPosition([0, Infinity]);
     assert.equal(completionNamed("fuzzyMatcher").type, "property");
     assert.equal(completionNamed("markdown").type, "property");
+    assert.equal(completionNamed("math").type, "property");
     assert.match(completionNamed("removeDiacritics").snippet, /^removeDiacritics\(/);
 
     editor.setText("lumine.tools.fuzzyMatcher.");
@@ -392,5 +393,30 @@ describe("Lumine API autocompletions", () => {
     assert.match(completionNamed("render").snippet, /^render\(/);
     assert.equal(completionNamed("renderMarkdown"), undefined);
     assert.match(completionNamed("applySyntaxHighlighting").snippet, /^applySyntaxHighlighting\(/);
+  });
+
+  it("distinguishes TeX rendering from Markdown rendering", () => {
+    editor.setText("lumine.tools.math.");
+    editor.setCursorBufferPosition([0, Infinity]);
+    assert.equal(completionNamed("render").snippet, "render(${1:tex}, ${2:options})");
+    assert.equal(
+      completionNamed("renderBatch").snippet,
+      "renderBatch(${1:expressions}, ${2:options})",
+    );
+    assert.equal(
+      completionNamed("renderLatexRuns").snippet,
+      "renderLatexRuns(${1:source}, ${2:options})",
+    );
+    assert.equal(completionNamed("createElement").snippet, "createElement(${1:run}, ${2:options})");
+    assert.equal(completionNamed("createSession").snippet, "createSession(${1:options})");
+    assert.equal(completionNamed("warm").snippet, "warm(${1:options})");
+
+    editor.setText("lumine.tools.markdown.");
+    editor.setCursorBufferPosition([0, Infinity]);
+    assert.equal(completionNamed("createMathRenderer").text, "createMathRenderer()");
+    assert.equal(completionNamed("mayContainMath").snippet, "mayContainMath(${1:source})");
+    assert.equal(completionNamed("getSelectionText").snippet, "getSelectionText(${1:selection})");
+    assert.equal(completionNamed("renderAsync").snippet, "renderAsync(${1:content}, ${2:options})");
+    assert.equal(completionNamed("renderMarkdownAsync"), undefined);
   });
 });
